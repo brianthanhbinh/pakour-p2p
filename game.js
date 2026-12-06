@@ -125,7 +125,7 @@ function update(dt){
  const viewDir=new THREE.Vector3();
  camera.getWorldDirection(viewDir);
  viewDir.y=0;viewDir.normalize();
- const right=new THREE.Vector3().crossVectors(viewDir,new THREE.Vector3(0,1,0)).normalize();
+ const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),viewDir).normalize();
  const forwardInput=(keys.w||keys.ArrowUp||touchKeys.w?1:0)-(keys.s||keys.ArrowDown||touchKeys.s?1:0);
  const sideInput=(keys.d||keys.ArrowRight||touchKeys.d?1:0)-(keys.a||keys.ArrowLeft||touchKeys.a?1:0);
  const input=new THREE.Vector3().addScaledVector(viewDir,forwardInput).addScaledVector(right,sideInput);
@@ -175,7 +175,6 @@ function update(dt){
   }
   if(landingY!==null){player.position.y=landingY;velocityY=landingType==="bounce"?15:0;onGround=landingType!=="bounce";}
  }
- if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}
  // Hazards are checked against the whole player capsule, not just the feet.
  for(const o of obstacles){
   if(o.userData.type!=="hazard")continue;
@@ -191,7 +190,7 @@ function update(dt){
  const camTarget=new THREE.Vector3(player.position.x,player.position.y+4.5,player.position.z-9);
  camera.position.lerp(camTarget,Math.min(1,dt*5));camera.lookAt(player.position.x,player.position.y+1,player.position.z+3);
  $("timer").textContent=((performance.now()-runStart)/1000).toFixed(1)+"s";
- if(player.position.z>checkpoint+70){checkpoint=Math.floor(player.position.z/70)*70;toast("Checkpoint reached!")}
+ if(player.position.z>checkpoint+70){checkpoint=Math.floor(player.position.z/70)*70;addBlock(0,-.35,checkpoint,6,.7,6,0x72e0bd);toast("Checkpoint reached!") }
  if(peer&&peer.open&&performance.now()-lastNet>80){lastNet=performance.now();const state={type:"state",name:nickname,x:player.position.x,y:player.position.y,z:player.position.z};if(isHost)broadcast({type:"remote",id:playerId,...state});else for(const c of connections.values())if(c.open)c.send(state)}
 }
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock?clock.getDelta():.016,.04);if(started)update(dt);else if(camera){camera.position.x=Math.sin(performance.now()*.00018)*1.5;camera.lookAt(0,0,18)}if(renderer)renderer.render(scene,camera)}
