@@ -47,8 +47,9 @@ function buildCourse(s){
      addBlock(x+(rand()-.5)*5,.65,z+4,2.5,.7,2.5,0xf0a44b);
    } else if(type===1){
      const opening=(rand()-.5)*7;
-     addBlock(x<0?3.2:-3.2,1.35,z,13,2.7,1.1,0x537caa);
-     addBlock(opening,1.35,z,Math.max(1,Math.abs(opening)-1),2.7,1.1,0x537caa);
+     const leftWidth=opening+5.5, rightWidth=5.5-opening;
+     addBlock((opening-8.5)/2,1.35,z,leftWidth,2.7,1.1,0x537caa);
+     addBlock((opening+8.5)/2,1.35,z,rightWidth,2.7,1.1,0x537caa);
    } else if(type===2){
      addBlock(x,.55,z,5,1.1,1.1,0xf0a44b);
      addBlock(0,.2,z+4,18,.4,1.4,0xff5964,"hazard");
