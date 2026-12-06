@@ -38,7 +38,7 @@ function buildCourse(s){
  addBlock(0,-.35,0,8,.7,8,0x72e0bd);addBlock(0,-.35,courseLength,10,.7,10,0x72e0bd);
  let z=10;
  while(z<courseLength-10){
-   const gap=7+rand()*3;z+=gap;
+   const gap=5+rand()*2;z+=gap;
    const x=(rand()-.5)*8, type=Math.floor(rand()*6);
    if(type===0){
      // Staircase: climb a sequence of increasingly high platforms.
