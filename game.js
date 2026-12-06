@@ -33,8 +33,6 @@ function addBlock(x,y,z,w,h,d,color=0xf0a44b,type="solid"){
 function clearCourse(){for(const o of obstacles)scene.remove(o);obstacles=[];if(courseGrid){scene.remove(courseGrid);courseGrid=null;}for(const m of remoteMeshes.values())scene.remove(m);remoteMeshes.clear();scene.remove(ground);if(player)scene.remove(player);ground=null;player=null}
 function buildCourse(s){
  initThree();clearCourse();seed=s>>>0;const rand=rng(seed);courseLength=520;
- ground=new THREE.Mesh(new THREE.BoxGeometry(24,2,courseLength+50),new THREE.MeshStandardMaterial({color:0x83c58c,roughness:.95}));ground.position.set(0,-2,courseLength/2);ground.receiveShadow=true;scene.add(ground);
- courseGrid=new THREE.GridHelper(24,24,0x568c68,0xa6d5a8);courseGrid.position.set(0,-.98,courseLength/2);scene.add(courseGrid);
  player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),new THREE.MeshStandardMaterial({color:0x72e0bd}));body.position.y=.85;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),new THREE.MeshStandardMaterial({color:0xffd5aa}));head.position.y=1.65;player.add(head);scene.add(player);
  // Start and finish platforms
  addBlock(0,-.35,0,8,.7,8,0x72e0bd);addBlock(0,-.35,courseLength,10,.7,10,0x72e0bd);
