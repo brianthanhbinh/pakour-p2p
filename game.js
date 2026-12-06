@@ -117,37 +117,76 @@ function solo(){nickname=($("nickname").value.trim()||"Player").slice(0,16);seed
 function endToMenu(){$("game").classList.remove("playing");started=false;hud.classList.add("hidden");finish.classList.add("hidden");menu.classList.remove("hidden");if(peer){peer.destroy();peer=null}connections.clear();setStatus("Not connected")}
 function complete(){if(finished)return;finished=true;const t=((performance.now()-runStart)/1000);$("finishTime").textContent="Time: "+t.toFixed(2)+" seconds";finish.classList.remove("hidden");hud.classList.add("hidden");}
 function update(dt){
- if(!started||!player)return;
- // W/up runs down the course (+Z); S/down runs back; A/D move left/right.
- const forward=(keys.w||keys.ArrowUp||touchKeys.w?1:0)-(keys.s||keys.ArrowDown||touchKeys.s?1:0);
- const side=(keys.d||keys.ArrowRight||touchKeys.d?1:0)-(keys.a||keys.ArrowLeft||touchKeys.a?1:0);
- const inputLen=Math.hypot(forward,side)||1;
+ if(!started||!player||finished)return;
+ const oldY=player.position.y;
+ // Build movement axes from the camera's actual view direction. This keeps
+ // left/right aligned with the screen even if the camera angle changes.
+ camera.updateMatrixWorld();
+ const viewDir=new THREE.Vector3();
+ camera.getWorldDirection(viewDir);
+ viewDir.y=0;viewDir.normalize();
+ const right=new THREE.Vector3().crossVectors(viewDir,new THREE.Vector3(0,1,0)).normalize();
+ const forwardInput=(keys.w||keys.ArrowUp||touchKeys.w?1:0)-(keys.s||keys.ArrowDown||touchKeys.s?1:0);
+ const sideInput=(keys.d||keys.ArrowRight||touchKeys.d?1:0)-(keys.a||keys.ArrowLeft||touchKeys.a?1:0);
+ const input=new THREE.Vector3().addScaledVector(viewDir,forwardInput).addScaledVector(right,sideInput);
+ if(input.lengthSq()>1)input.normalize();
  const speed=(keys.Shift?12:7.5)*dt;
- player.position.z+=forward/inputLen*speed;
- player.position.x=clamp(player.position.x+side/inputLen*speed,-10.5,10.5);
- if(forward||side)player.rotation.y=Math.atan2(side,forward);
- const jumping=keys[" "]||touchKeys.space;if(jumping&&onGround){velocityY=10.5;onGround=false}
- velocityY-=25*dt;player.position.y+=velocityY*dt;
- if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true}
- // Obstacles use simple platform/hazard collision.
+ const radius=.38, bodyHeight=1.9;
+ const previousX=player.position.x, previousZ=player.position.z;
+ // Move on X then Z, resolving each axis against actual block bounds.
+ player.position.x=clamp(previousX+input.x*speed,-11.2,11.2);
  for(const o of obstacles){
-  const dx=Math.abs(player.position.x-o.position.x),dz=Math.abs(player.position.z-o.position.z);
-  if(o.userData.type==="moving"){o.position.x=o.userData.baseX+Math.sin(performance.now()*.001+o.userData.phase)*2.2}
-  if(dx<o.userData.w/2+.38&&dz<o.userData.d/2+.38){
-   const top=o.position.y+o.userData.h/2;
-   if(o.userData.type==="hazard"){
-    if(player.position.y<top+1.5){player.position.set(0,0,Math.max(2,checkpoint));velocityY=0;toast("Hazard! Back to checkpoint.");}
-   } else if(player.position.y>=top-.35&&player.position.y<top+1.2&&velocityY<=0){
-    player.position.y=top;velocityY=0;onGround=true;
-    if(o.userData.type==="bounce"){velocityY=15;onGround=false}
-   } else if(player.position.y<top-.35){
-    const overlapX=o.userData.w/2+.38-dx, overlapZ=o.userData.d/2+.38-dz;
-    if(overlapX<overlapZ)player.position.x+=Math.sign(player.position.x-o.position.x||1)*overlapX;
-    else player.position.z-=overlapZ;
-   }
+  if(o.userData.type==="moving")o.position.x=o.userData.baseX+Math.sin(performance.now()*.001+o.userData.phase)*2.2;
+  if(o.userData.type==="hazard")continue;
+  const top=o.position.y+o.userData.h/2, bottom=o.position.y-o.userData.h/2;
+  const verticalOverlap=player.position.y<top-.03&&player.position.y+bodyHeight>bottom+.03;
+  if(verticalOverlap&&Math.abs(player.position.z-o.position.z)<o.userData.d/2+radius&&Math.abs(player.position.x-o.position.x)<o.userData.w/2+radius){
+   const fromLeft=previousX<=o.position.x, edge=fromLeft?o.position.x-o.userData.w/2-radius:o.position.x+o.userData.w/2+radius;
+   player.position.x=edge;
   }
  }
- if(player.position.y<-8||player.position.z< -5){player.position.set(0,0,Math.max(2,checkpoint));velocityY=0}
+ player.position.z=previousZ+input.z*speed;
+ for(const o of obstacles){
+  if(o.userData.type==="hazard")continue;
+  const top=o.position.y+o.userData.h/2, bottom=o.position.y-o.userData.h/2;
+  const verticalOverlap=player.position.y<top-.03&&player.position.y+bodyHeight>bottom+.03;
+  if(verticalOverlap&&Math.abs(player.position.x-o.position.x)<o.userData.w/2+radius&&Math.abs(player.position.z-o.position.z)<o.userData.d/2+radius){
+   const fromBehind=previousZ<=o.position.z;
+   player.position.z=fromBehind?o.position.z-o.userData.d/2-radius:o.position.z+o.userData.d/2+radius;
+  }
+ }
+ if(input.lengthSq()>0)player.rotation.y=Math.atan2(input.x,input.z);
+ const jumping=keys[" "]||touchKeys.space;
+ if(jumping&&onGround){velocityY=10.5;onGround=false}
+ velocityY-=25*dt;
+ player.position.y+=velocityY*dt;
+ onGround=false;
+ // Land only when the feet cross a platform top while falling. This prevents
+ // snapping through the sides or sticking to the underside of blocks.
+ if(velocityY<=0){
+  let landingY=null,landingType="";
+  for(const o of obstacles){
+   const top=o.position.y+o.userData.h/2;
+   const withinX=Math.abs(player.position.x-o.position.x)<o.userData.w/2+radius;
+   const withinZ=Math.abs(player.position.z-o.position.z)<o.userData.d/2+radius;
+   if(withinX&&withinZ&&oldY>=top-.08&&player.position.y<=top+.08&&top>=-0.01){
+    if(landingY===null||top>landingY){landingY=top;landingType=o.userData.type;}
+   }
+  }
+  if(landingY!==null){player.position.y=landingY;velocityY=landingType==="bounce"?15:0;onGround=landingType!=="bounce";}
+ }
+ if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}
+ // Hazards are checked against the whole player capsule, not just the feet.
+ for(const o of obstacles){
+  if(o.userData.type!=="hazard")continue;
+  const overlapsX=Math.abs(player.position.x-o.position.x)<o.userData.w/2+radius;
+  const overlapsZ=Math.abs(player.position.z-o.position.z)<o.userData.d/2+radius;
+  const overlapsY=player.position.y<o.position.y+o.userData.h/2&&player.position.y+bodyHeight>o.position.y-o.userData.h/2;
+  if(overlapsX&&overlapsZ&&overlapsY){
+   player.position.set(0,0,Math.max(2,checkpoint));velocityY=0;onGround=true;toast("Hazard! Back to checkpoint.");break;
+  }
+ }
+ if(player.position.y<-8||player.position.z< -5){player.position.set(0,0,Math.max(2,checkpoint));velocityY=0;onGround=true}
  if(player.position.z>courseLength){complete()}
  const camTarget=new THREE.Vector3(player.position.x,player.position.y+4.5,player.position.z-9);
  camera.position.lerp(camTarget,Math.min(1,dt*5));camera.lookAt(player.position.x,player.position.y+1,player.position.z+3);
