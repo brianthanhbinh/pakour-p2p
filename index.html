@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101827">
+  <title>Pakour P2P</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <main id="game">
+    <div id="topbar">
+      <div class="brand">PAKOUR <span>P2P</span></div>
+      <div class="stats"><span id="stage">STAGE 1</span><span id="timer">00:00.0</span><span id="players">1 PLAYER</span></div>
+    </div>
+    <div id="menu" class="panel">
+      <div class="eyebrow">PROCEDURAL MULTIPLAYER PARKOUR</div>
+      <h1>Pakour <span>P2P</span></h1>
+      <p>Race through a different obstacle course every run. Host a room or join a friend's room code.</p>
+      <input id="nickname" maxlength="16" placeholder="Your nickname" value="Player">
+      <div class="actions">
+        <button id="hostBtn" class="primary">Create room</button>
+        <button id="soloBtn">Play solo</button>
+      </div>
+      <div class="joinrow">
+        <input id="roomCode" maxlength="12" placeholder="ROOM CODE">
+        <button id="joinBtn">Join</button>
+      </div>
+      <div id="connection">Not connected</div>
+      <div class="help">WASD / arrows: move · Space: jump · Shift: sprint · R: restart</div>
+    </div>
+    <div id="hud" class="hidden">
+      <div id="toast"></div>
+      <div id="crosshair">+</div>
+      <div id="controls">
+        <div class="move-pad">
+          <button data-key="w">▲</button>
+          <div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+        </div>
+        <div class="jump-pad"><button data-key="space">JUMP</button></div>
+      </div>
+      <button id="leaveBtn">MENU</button>
+    </div>
+    <div id="finish" class="panel hidden">
+      <div class="eyebrow">COURSE COMPLETE</div>
+      <h2>You made it!</h2>
+      <p id="finishTime"></p>
+      <button id="againBtn" class="primary">Run it again</button>
+      <button id="menuBtn">Back to menu</button>
+    </div>
+    <div id="view"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
