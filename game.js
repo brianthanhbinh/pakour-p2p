@@ -150,8 +150,8 @@ function update(dt){
  }
  if(input.lengthSq()>0)player.rotation.y=Math.atan2(input.x,input.z);
  const jumping=keys[" "]||touchKeys.space;
- if(jumping&&onGround){velocityY=10.5;onGround=false}
- velocityY-=25*dt;
+ if(jumping&&onGround){velocityY=13.5;onGround=false}
+ velocityY-=22*dt;
  player.position.y+=velocityY*dt;
  onGround=false;
  // Land only when the feet cross a platform top while falling. This prevents
