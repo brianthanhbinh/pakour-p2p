@@ -3,54 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#101827">
-  <title>Pakour P2P</title>
+  <meta name="theme-color" content="#0b1018">
+  <meta name="description" content="A procedural parkour race. Build a room, invite friends, and run the course.">
+  <title>Pakour P2P — Run your line</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <main id="game">
-    <div id="topbar">
-      <div class="brand">PAKOUR <span>P2P</span></div>
-      <div class="stats"><span id="stage">STAGE 1</span><span id="timer">00:00.0</span><span id="players">1 PLAYER</span></div>
-    </div>
-    <div id="menu" class="panel">
-      <div class="eyebrow">PROCEDURAL MULTIPLAYER PARKOUR</div>
-      <h1>Pakour <span>P2P</span></h1>
-      <p>Race through a different obstacle course every run. Host a room or join a friend's room code.</p>
-      <input id="nickname" maxlength="16" placeholder="Your nickname" value="Player">
-      <div class="actions">
-        <button id="hostBtn" class="primary">Create room</button>
-        <button id="soloBtn">Play solo</button>
-      </div>
-      <div class="joinrow">
-        <input id="roomCode" maxlength="12" placeholder="ROOM CODE">
-        <button id="joinBtn">Join</button>
-      </div>
-      <div id="connection">Not connected</div>
-      <div class="help">WASD / arrows: move · Space: jump · Shift: sprint · R: restart</div>
-    </div>
-    <div id="hud" class="hidden">
-      <div id="toast"></div>
-      <div id="crosshair">+</div>
-      <div id="controls">
-        <div class="move-pad">
-          <button data-key="w">▲</button>
-          <div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+    <div id="view" aria-hidden="true"></div>
+    <div class="scene-vignette"></div>
+    <header id="topbar">
+      <a class="wordmark" href="#" aria-label="Pakour P2P home"><span class="mark">P</span><span>PAKOUR<span class="wordmark-light">P2P</span></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span>PROCEDURAL RUNS</span><span class="top-divider"></span><span>BUILD 0.2</span></div>
+    </header>
+    <section id="menu" class="menu-layout">
+      <div class="menu-copy">
+        <div class="kicker"><span class="kicker-line"></span> NO TWO RUNS THE SAME</div>
+        <h1>Find your<br><em>flow.</em></h1>
+        <p class="intro">A new route every run. Read the jumps, find your rhythm, and make it to the finish.</p>
+        <label class="field-label" for="nickname">RUNNER NAME</label>
+        <input id="nickname" maxlength="16" placeholder="Your nickname" value="Player" autocomplete="nickname">
+        <div class="play-actions">
+          <button id="soloBtn" class="button button-main"><span>Run solo</span><span class="button-arrow">↗</span></button>
+          <button id="hostBtn" class="button button-secondary"><span>Create a room</span><span>＋</span></button>
         </div>
-        <div class="jump-pad"><button data-key="space">JUMP</button></div>
+        <div class="join-block">
+          <label class="field-label" for="roomCode">HAVE A ROOM CODE?</label>
+          <div class="join-row"><input id="roomCode" maxlength="12" placeholder="ENTER CODE" autocomplete="off" spellcheck="false"><button id="joinBtn" aria-label="Join room">JOIN <span>→</span></button></div>
+        </div>
+        <div id="connection" class="connection"><span class="connection-dot"></span><span>Offline · ready to run</span></div>
       </div>
-      <button id="leaveBtn">MENU</button>
-    </div>
-    <div id="finish" class="panel hidden">
-      <div class="eyebrow">COURSE COMPLETE</div>
-      <h2>You made it!</h2>
+      <aside class="menu-aside">
+        <div class="aside-index">01 <span>/ THE COURSE</span></div>
+        <div class="aside-rule"></div>
+        <div class="feature"><span class="feature-no">A</span><div><b>Procedural routes</b><small>Fresh obstacle layouts every session.</small></div></div>
+        <div class="feature"><span class="feature-no">B</span><div><b>Run with friends</b><small>Host a room and share the code.</small></div></div>
+        <div class="feature"><span class="feature-no">C</span><div><b>Made for movement</b><small>Keyboard and touch controls.</small></div></div>
+        <div class="aside-bottom"><span>W A S D</span> MOVE <i></i><span>SPACE</span> JUMP <i></i><span>SHIFT</span> SPRINT</div>
+      </aside>
+    </section>
+    <section id="hud" class="hidden">
+      <div class="hud-left"><div class="hud-label">CURRENT RUN</div><div id="stage">ROUTE 01</div></div>
+      <div class="hud-center"><span class="live-dot"></span><span id="timer">0.0</span><small>SECONDS</small></div>
+      <div class="hud-right"><span id="players">1 RUNNER</span><button id="leaveBtn">EXIT RUN <span>×</span></button></div>
+      <div id="toast"></div>
+      <div id="crosshair" aria-hidden="true"></div>
+      <div id="controls">
+        <div class="move-pad"><button data-key="w" aria-label="Move forward">↑</button><div><button data-key="a" aria-label="Move left">←</button><button data-key="s" aria-label="Move backward">↓</button><button data-key="d" aria-label="Move right">→</button></div></div>
+        <div class="jump-pad"><button data-key="space">JUMP <span>↑</span></button></div>
+      </div>
+    </section>
+    <section id="finish" class="finish-panel hidden">
+      <div class="kicker"><span class="kicker-line"></span> ROUTE CLEARED</div>
+      <h2>Clean run.</h2>
       <p id="finishTime"></p>
-      <button id="againBtn" class="primary">Run it again</button>
-      <button id="menuBtn">Back to menu</button>
-    </div>
-    <div id="view"></div>
+      <button id="againBtn" class="button button-main"><span>Run it again</span><span class="button-arrow">↗</span></button>
+      <button id="menuBtn" class="text-button">BACK TO MENU <span>←</span></button>
+    </section>
+    <footer class="bottom-note"><span>PAKOUR P2P</span><span>LEARN THE ROUTE. OWN THE RUN.</span></footer>
   </main>
   <script src="game.js"></script>
 </body>
