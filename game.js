@@ -38,7 +38,7 @@ function buildCourse(s){
  addBlock(0,-.35,0,8,.7,8,0x72e0bd);addBlock(0,-.35,courseLength,10,.7,10,0x72e0bd);
  let z=10;
  while(z<courseLength-10){
-   const gap=5+rand()*2;z+=gap;
+   const gap=3.5+rand()*1.5;z+=gap;
    const x=(rand()-.5)*8, type=Math.floor(rand()*6);
    if(type===0){
      // Staircase: climb a sequence of increasingly high platforms.
@@ -120,7 +120,7 @@ function update(dt){
  // The course runs along world +Z and the camera stays behind it.
  // Use explicit world axes so camera matrix orientation cannot invert controls.
  const forwardInput=(keys.w||keys.ArrowUp||touchKeys.w?1:0)-(keys.s||keys.ArrowDown||touchKeys.s?1:0);
- const sideInput=(keys.d||keys.ArrowRight||touchKeys.d?1:0)-(keys.a||keys.ArrowLeft||touchKeys.a?1:0);
+ const sideInput=(keys.a||keys.ArrowLeft||touchKeys.a?1:0)-(keys.d||keys.ArrowRight||touchKeys.d?1:0);
  const input=new THREE.Vector3(sideInput,0,forwardInput);
  if(input.lengthSq()>1)input.normalize();
  const speed=(keys.Shift?12:7.5)*dt;
