@@ -117,16 +117,11 @@ function complete(){if(finished)return;finished=true;const t=((performance.now()
 function update(dt){
  if(!started||!player||finished)return;
  const oldY=player.position.y;
- // Build movement axes from the camera's actual view direction. This keeps
- // left/right aligned with the screen even if the camera angle changes.
- camera.updateMatrixWorld();
- const viewDir=new THREE.Vector3();
- camera.getWorldDirection(viewDir);
- viewDir.y=0;viewDir.normalize();
- const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),viewDir).normalize();
+ // The course runs along world +Z and the camera stays behind it.
+ // Use explicit world axes so camera matrix orientation cannot invert controls.
  const forwardInput=(keys.w||keys.ArrowUp||touchKeys.w?1:0)-(keys.s||keys.ArrowDown||touchKeys.s?1:0);
  const sideInput=(keys.d||keys.ArrowRight||touchKeys.d?1:0)-(keys.a||keys.ArrowLeft||touchKeys.a?1:0);
- const input=new THREE.Vector3().addScaledVector(viewDir,forwardInput).addScaledVector(right,sideInput);
+ const input=new THREE.Vector3(sideInput,0,forwardInput);
  if(input.lengthSq()>1)input.normalize();
  const speed=(keys.Shift?12:7.5)*dt;
  const radius=.38, bodyHeight=1.9;
