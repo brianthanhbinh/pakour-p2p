@@ -10,7 +10,7 @@ let nickname="Player",playerId="local",runStart=0,platforms=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(s){let x=s>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function codeFromSeed(s){return s.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
-function setStatus(t){$("connection").textContent=t}
+function setStatus(t){const label=$("connection").lastElementChild;if(label)label.textContent=t;else $("connection").textContent=t}
 function toast(t){$("toast").textContent=t}
 function initThree(){
  if(renderer)return;
