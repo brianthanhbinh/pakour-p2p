@@ -1,24 +1,25 @@
 # Pakour P2P
 
-A browser-based procedural parkour racer with peer-to-peer room hosting.
+A browser parkour prototype built around generated routes and direct player connections.
 
-## Play
-Open `index.html` from a local web server or publish the repository with GitHub Pages.
+## Run locally
+Serve this folder over HTTP (for example, with the VS Code Live Server extension), or enable GitHub Pages for the repository.
 
-- **Create room**: creates a room code. Share it with friends.
-- **Join**: enter the host's room code.
-- **Play solo**: starts a locally generated course.
-- **WASD / arrow keys**: move
-- **Space**: jump
-- **Shift**: sprint
-- **R**: restart
-- On mobile, use the on-screen movement and jump controls.
+## Controls
+- **WASD / arrow keys** — move
+- **Space** — jump
+- **Shift** — sprint
+- **R** — restart the route
+- **Mobile** — use the on-screen directional pad and jump button
 
-## Deployment
-In GitHub, open **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, then save.
+## Multiplayer
+Choose **Create a room** and share the displayed code. Friends enter that code under **Have a room code?** and press Join. PeerJS uses WebRTC for direct data connections and a public signaling service to help peers find each other. Some networks restrict peer-to-peer traffic, so a connection cannot be guaranteed on every network.
 
-## Networking
-PeerJS establishes WebRTC data connections using its public signaling service. Players exchange positions directly when a connection succeeds. Network availability depends on the players' networks and browser WebRTC support; some restrictive networks may block direct peer connections.
+## Technology
+- Three.js for 3D rendering
+- PeerJS / WebRTC for peer connections
+- Plain HTML, CSS, and JavaScript
+- External libraries are loaded from public CDNs
 
-## Notes
-Three.js and PeerJS are loaded from public CDNs. No game backend or account is required.
+## Project status
+This is an early playable prototype. Course generation, controls, presentation, and multiplayer synchronization are still being developed.
